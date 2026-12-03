@@ -31,7 +31,13 @@ app.get("/health", (_req, res) => {
   res.json({ ok: true });
 });
 
-app.get("/internal", (_req, res) => {
+app.get("/internal", (req, res) => {
+  const user = process.env.INTERNAL_USER, password = process.env.INTERNAL_PASSWORD;
+  //This part makes it so that it requires signing in before returning the internal content
+  if (!user || !password || req.get("authorization") !== `Basic ${Buffer.from(`${user}:${password}`).toString("base64")}`) {
+    res.set("WWW-Authenticate", 'Basic realm="Internal"');
+    return res.status(401).send("Authentication required.");
+  }
   res.type("text/plain").send(
     "Desk note. Not for the public preview list. Release code PREVIEW-4418. Rotate after the spring screening."
   );
